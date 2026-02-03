@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SunChazer | Tech Breakdown</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Space+Grotesk:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --cream: #FFFBF5;
+            --cream-dim: #FDEED8;
+            --navy: #2D2420;
+            --orange-pop: #FF8800;
+            --gold: #FFD700;
+            --text-main: #443C38;
+            --transition: all 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; cursor: none; }
+
+        body {
+            background-color: var(--cream);
+            color: var(--text-main);
+            font-family: 'Nunito', sans-serif;
+            overflow: hidden;
+            height: 100vh; width: 100vw;
+        }
+
+        /* --- CONTINUOUS SUN TRACKER --- */
+        .persistent-sun { position: fixed; top: 40px; right: 40px; width: 150px; height: 150px; z-index: 1000; pointer-events: none; }
+        .mini-sun { width: 40px; height: 40px; background: radial-gradient(circle, var(--gold), var(--orange-pop)); border-radius: 50%; box-shadow: 0 0 30px var(--orange-pop); position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+        .mini-orbit { width: 100px; height: 100px; border: 1px dashed var(--orange-pop); border-radius: 50%; position: absolute; top: 25px; left: 25px; animation: spin 8s linear infinite; }
+        .mini-rover { width: 12px; height: 12px; background: var(--navy); border-radius: 50%; position: absolute; top: -6px; left: 50%; transform: translateX(-50%); }
+
+        /* --- CURSOR --- */
+        .cursor-dot { width: 8px; height: 8px; background: var(--navy); position: fixed; border-radius: 50%; z-index: 9999; pointer-events: none; }
+        .cursor-outline { width: 30px; height: 30px; border: 2px solid var(--orange-pop); position: fixed; border-radius: 50%; z-index: 9998; pointer-events: none; transition: 0.1s; }
+
+        /* --- SLIDE SYSTEM --- */
+        .slide-deck { width: 100%; height: 100%; position: relative; }
+        .slide {
+            position: absolute; inset: 0; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; padding: 5%;
+            opacity: 0; visibility: hidden; transform: translateX(50px) scale(0.95);
+            transition: var(--transition);
+        }
+        .slide.active { opacity: 1; visibility: visible; transform: translateX(0) scale(1); }
+
+        h1 { font-family: 'Space Grotesk', sans-serif; font-size: 5rem; color: var(--navy); line-height: 1.1; margin-bottom: 20px; }
+        h2 { font-family: 'Space Grotesk', sans-serif; font-size: 3rem; color: var(--orange-pop); margin-bottom: 30px; text-transform: uppercase; }
+
+        .glass-box {
+            background: white; padding: 40px; border-radius: 40px;
+            box-shadow: 0 30px 60px rgba(255, 136, 0, 0.15);
+            max-width: 1100px; border: 1px solid var(--cream-dim);
+        }
+
+        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; text-align: left; }
+        .info-item h3 { color: var(--navy); font-size: 1.8rem; margin-bottom: 10px; border-bottom: 3px solid var(--orange-pop); display: inline-block; }
+        .info-item p { font-size: 1.1rem; line-height: 1.4; color: var(--text-main); font-weight: 700; }
+
+        .code-ui { background: var(--navy); color: #e0d0c0; font-family: monospace; padding: 25px; border-radius: 20px; font-size: 0.9rem; overflow: hidden; }
+
+        /* --- CONTROLS --- */
+        .controls { position: fixed; bottom: 40px; left: 50%; transform: translateX(-50%); display: flex; gap: 20px; z-index: 2000; }
+        .nav-btn { background: var(--navy); color: white; border: none; padding: 15px 30px; border-radius: 50px; font-weight: 800; cursor: pointer; transition: 0.3s; font-family: 'Space Grotesk', sans-serif; }
+        .nav-btn:hover { background: var(--orange-pop); transform: scale(1.1); }
+        .prog-bar { position: fixed; top: 0; left: 0; height: 8px; background: var(--orange-pop); transition: 0.4s; z-index: 2000; }
+
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        .typing-cursor { width: 8px; height: 60px; background: var(--orange-pop); display: inline-block; animation: blink 1s infinite; vertical-align: middle; }
+        @keyframes blink { 50% { opacity: 0; } }
+    </style>
+</head>
+<body>
+
+    <div class="prog-bar" id="progBar"></div>
+    <div class="cursor-dot" id="dot"></div>
+    <div class="cursor-outline" id="outline"></div>
+
+    <div class="persistent-sun">
+        <div class="mini-sun"></div>
+        <div class="mini-orbit"><div class="mini-rover"></div></div>
+    </div>
+
+    <div class="slide-deck">
+        <div class="slide active">
+            <p style="letter-spacing: 10px; font-weight: 900; color: var(--orange-pop);">SYSTEM REVEAL</p>
+            <h1>SUNCHAZER v1.0</h1>
+            <h2 id="type-text" style="color: var(--navy); min-height: 1.2em;"></h2>
+            <p style="font-size: 1.5rem; opacity: 0.8; max-width: 800px; text-align: center; font-weight: 800;">
+                A fully autonomous solar-harvesting platform built on the ESP8266 architecture.
+            </p>
+        </div>
+
+        <div class="slide">
+            <h2>Hardware Architecture</h2>
+            <div class="glass-box info-grid">
+                <div class="info-item">
+                    <h3>ESP8266 Core</h3>
+                    <p>Utilizes pins D1 through D8 for integrated control of locomotion and positioning. The A0 analog pin serves as the primary data feed for solar efficiency monitoring[cite: 1, 3, 4].</p>
+                </div>
+                <div class="info-item">
+                    <h3>Dual-Axis Servos</h3>
+                    <p>A Horizontal servo (Pin D3) and Vertical servo (Pin D4) enable a full hemispherical scan, adjusting the panel to capture maximum photons[cite: 1, 2].</p>
+                </div>
+                <div class="info-item">
+                    <h3>L298N Drive</h3>
+                    <p>Manages four motor channels via PWM (Pins D5, D8) to provide precision mobility when light levels drop below the operational threshold[cite: 5, 6].</p>
+                </div>
+                <div class="info-item">
+                    <h3>Voltage Sensing</h3>
+                    <p>The system converts 0-3.3V analog signals into real-time efficiency data, enabling software-level decision making[cite: 22, 23].</p>
+                </div>
+            </div>
+        </div>
+
+        
+        <div class="slide">
+            <h2>Scanning Protocol</h2>
+            <div class="glass-box info-grid">
+                <div class="info-item">
+                    <h3>Azimuth Sweep</h3>
+                    <p>The bottom servo iterates from 0° to 180°. At every step, the system takes 5 distinct voltage samples to filter out atmospheric noise and sensor jitter[cite: 16, 17].</p>
+                </div>
+                <div class="info-item">
+                    <h3>Altitude Sweep</h3>
+                    <p>The top servo scans from 20° to 90°. The system records the "Best Angle" whenever a new peak voltage is detected at Pin A0[cite: 19, 21].</p>
+                </div>
+                <div class="code-ui" style="grid-column: span 2;">
+                    <pre>// Iterative Maxima Search [cite: 18]
+if (avgVoltage > maxVoltage) {
+    maxVoltage = avgVoltage;
+    bestHorizontalAngle = angle;
+}</pre>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>The Decision Engine</h2>
+            <div class="glass-box">
+                <h3 style="font-size: 2.5rem; color: var(--navy); margin-bottom: 20px;">Efficiency Threshold: <span style="color:var(--orange-pop)">3.0V</span></h3>
+                <p style="font-size: 1.3rem; margin-bottom: 30px; font-weight: 800;">
+                    If the peak detected voltage is ≤ 3.0V, Sunchazer identifies a "Deep Shade" scenario and engages the L298N motors to physically move the rover.
+                </p>
+                <div class="info-grid">
+                    <div class="info-item" style="background: var(--cream-dim); padding: 20px; border-radius: 20px;">
+                        <h3>Azimuth Logic</h3>
+                        <p>Angles < 50° trigger a Left Turn. Angles > 130° trigger a Right Turn. Anything in between triggers a Forward Drive for 3 seconds.</p>
+                    </div>
+                    <div class="info-item" style="background: var(--cream-dim); padding: 20px; border-radius: 20px;">
+                        <h3>Safety Protocol</h3>
+                        <p>After every relocation burst, all motor pins (D1, D2, D6, D7) are set to LOW to conserve battery and prevent mechanical strain[cite: 29].</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        
+        <div class="slide">
+            <h1>SYSTEM READY.</h1>
+            <div class="glass-box" style="text-align: center; border-top: 10px solid var(--orange-pop);">
+                <p style="font-size: 2rem; color: var(--navy); margin-bottom: 20px;">"Chasing light, maximizing power."</p>
+                <div class="specs-grid">
+                    <div class="spec-item"><i class="fas fa-microchip"></i><p>ESP8266</p></div>
+                    <div class="spec-item"><i class="fas fa-sun"></i><p>Solar Optimized</p></div>
+                    <div class="spec-item"><i class="fas fa-check-circle"></i><p>Autonomous</p></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button class="nav-btn" onclick="changeSlide(-1)">PREVIOUS</button>
+        <button class="nav-btn" onclick="changeSlide(1)">NEXT SLIDE</button>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const progBar = document.getElementById('progBar');
+
+        function changeSlide(dir) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (currentSlide + dir + slides.length) % slides.length;
+            slides[currentSlide].classList.add('active');
+            progBar.style.width = ((currentSlide + 1) / slides.length * 100) + '%';
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if(e.key === "ArrowRight" || e.key === " ") changeSlide(1);
+            if(e.key === "ArrowLeft") changeSlide(-1);
+        });
+
+        const text = "CHASING THE SUN.";
+        let i = 0;
+        function type() {
+            if (i < text.length) {
+                document.getElementById("type-text").innerHTML += text.charAt(i);
+                i++;
+                setTimeout(type, 100);
+            }
+        }
+        window.onload = type;
+
+        window.addEventListener('mousemove', (e) => {
+            document.getElementById('dot').style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
+            document.getElementById('outline').style.transform = `translate(${e.clientX - 15}px, ${e.clientY - 15}px)`;
+        });
+    </script>
+</body>
+</html>
